@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinguaLink — Message Without Borders</title>
+<meta name="description" content="The world's first privacy-first messaging app with real-time AI translation. Break language barriers. Protect your privacy.">
+<meta property="og:title" content="LinguaLink — Message Without Borders">
+<meta property="og:description" content="Real-time translation, disappearing messages, end-to-end encryption.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Urbanist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1420;
+    --surface: #111827;
+    --surface2: #1a2436;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5b0;
+    --accent2: #3d7fff;
+    --accent3: #ff6b6b;
+    --text: #f0f4ff;
+    --muted: #7a8aaa;
+    --glow: rgba(0,229,176,0.18);
+    --font-display: 'Urbanist', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,12,20,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 36px;
+    align-items: center;
+  }
+
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  nav ul a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #000 !important;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-weight: 600 !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--glow);
+    color: #000 !important;
+  }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 5% 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+
+  .orb1 { width: 600px; height: 600px; background: rgba(0,229,176,0.08); top: -100px; left: -150px; animation-delay: 0s; }
+  .orb2 { width: 500px; height: 500px; background: rgba(61,127,255,0.07); top: 100px; right: -100px; animation-delay: 3s; }
+  .orb3 { width: 400px; height: 400px; background: rgba(255,107,107,0.05); bottom: 50px; left: 30%; animation-delay: 6s; }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,176,0.1);
+    border: 1px solid rgba(0,229,176,0.3);
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 28px;
+    animation: fadeInUp 0.6s ease both;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hero-badge-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    animation: fadeInUp 0.6s 0.1s ease both;
+    max-width: 900px;
+  }
+
+  h1 .gradient-text {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 48px;
+    animation: fadeInUp 0.6s 0.2s ease both;
+    font-weight: 300;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeInUp 0.6s 0.3s ease both;
+    margin-bottom: 64px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #000;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: var(--font-display);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 50px rgba(0,229,176,0.3);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--text);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    font-family: var(--font-display);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* ── PHONE MOCKUP ── */
+  .phone-showcase {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: center;
+    animation: fadeInUp 0.8s 0.4s ease both;
+    position: relative;
+  }
+
+  .phone-frame {
+    width: 220px;
+    height: 440px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+    transition: transform 0.5s ease;
+  }
+
+  .phone-frame:nth-child(2) {
+    transform: translateY(-20px);
+    box-shadow: 0 60px 100px rgba(0,229,176,0.1), 0 40px 80px rgba(0,0,0,0.6);
+  }
+
+  .phone-frame:hover { transform: translateY(-8px) !important; }
+
+  .phone-notch {
+    width: 90px; height: 26px;
+    background: var(--bg);
+    border-radius: 0 0 18px 18px;
+    margin: 0 auto 8px;
+  }
+
+  .phone-screen {
+    padding: 0 12px;
+    height: calc(100% - 40px);
+    overflow: hidden;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .chat-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .av1 { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000; }
+  .av2 { background: linear-gradient(135deg, #ff6b6b, #ffa366); color: #000; }
+  .av3 { background: linear-gradient(135deg, #a78bfa, var(--accent2)); color: #000; }
+
+  .chat-name { font-size: 0.75rem; font-weight: 600; }
+  .chat-status { font-size: 0.6rem; color: var(--accent); }
+
+  .msg {
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    animation: msgIn 0.4s ease both;
+  }
+
+  .msg.sent { align-items: flex-end; }
+  .msg.recv { align-items: flex-start; }
+
+  .msg-bubble {
+    max-width: 78%;
+    padding: 7px 10px;
+    border-radius: 14px;
+    font-size: 0.65rem;
+    line-height: 1.4;
+    position: relative;
+  }
+
+  .msg.sent .msg-bubble {
+    background: linear-gradient(135deg, var(--accent), #00c49a);
+    color: #000;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.recv .msg-bubble {
+    background: var(--surface2);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-translation {
+    font-size: 0.55rem;
+    color: var(--muted);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .msg-time {
+    font-size: 0.5rem;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .disappear-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,107,107,0.15);
+    border: 1px solid rgba(255,107,107,0.3);
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 0.5rem;
+    color: #ff6b6b;
+    margin-bottom: 8px;
+    width: fit-content;
+    align-self: center;
+  }
+
+  .chat-input-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 12px; right: 12px;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chat-input-text {
+    flex: 1;
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-family: var(--font-body);
+  }
+
+  .send-btn {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Store badges in hero */
+  .store-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    animation: fadeInUp 0.6s 0.5s ease both;
+  }
+
+  .store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    font-size: 0.85rem;
+  }
+
+  .store-btn:hover {
+    border-color: rgba(0,229,176,0.4);
+    background: var(--surface2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--glow);
+  }
+
+  .store-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .store-btn-label { font-size: 0.65rem; color: var(--muted); display: block; }
+  .store-btn-name { font-size: 0.9rem; font-weight: 600; display: block; font-family: var(--font-display); }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 100px 5%; position: relative; }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 500px;
+    font-weight: 300;
+  }
+
+  /* ── STATS BAND ── */
+  .stats-band {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    overflow: hidden;
+  }
+
+  .stat-item {
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    padding: 20px 32px;
+    position: relative;
+  }
+
+  .stat-item::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 20%; bottom: 20%;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .stat-item:last-child::after { display: none; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── FEATURES GRID ── */
+  .features-section { background: var(--bg2); }
+
+  .features-intro {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 60px;
+    margin-bottom: 70px;
+    flex-wrap: wrap;
+  }
+
+  .features-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feat-card:hover {
+    border-color: rgba(255,255,255,0.14);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .feat-card:hover::before { opacity: 1; }
+
+  .feat-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .feat-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .feat-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  .feat-card.featured {
+    background: linear-gradient(135deg, rgba(0,229,176,0.07), rgba(61,127,255,0.05));
+    border-color: rgba(0,229,176,0.2);
+    grid-column: span 2;
+  }
+
+  .feat-card.featured .feat-desc { max-width: 380px; }
+
+  /* ── PRIVACY SECTION ── */
+  .privacy-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .privacy-modes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .privacy-mode {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .privacy-mode:hover {
+    border-color: rgba(0,229,176,0.3);
+    background: var(--surface2);
+  }
+
+  .privacy-mode-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .privacy-mode-title { font-size: 0.9rem; font-weight: 600; }
+  .privacy-mode-desc { font-size: 0.8rem; color: var(--muted); }
+
+  .timer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .timer-chip {
+    background: rgba(0,229,176,0.1);
+    border: 1px solid rgba(0,229,176,0.2);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  /* ── TRANSLATION SECTION ── */
+  .translation-section {
+    background: var(--bg2);
+  }
+
+  .translation-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .lang-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lang-demo::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(61,127,255,0.1), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .lang-pair {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .lang-box {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .lang-flag { font-size: 1.2rem; margin-bottom: 4px; display: block; }
+  .lang-name { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .lang-text { font-size: 0.85rem; font-weight: 500; margin-top: 6px; line-height: 1.4; }
+
+  .lang-arrow {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: arrowPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes arrowPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .lang-supported {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .lang-tag {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* ── QR / WEB VERSION ── */
+  .web-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .qr-mockup {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .qr-mockup::before {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(0,229,176,0.08), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .qr-code-visual {
+    width: 160px; height: 160px;
+    margin: 0 auto 24px;
+    border: 3px solid var(--accent);
+    border-radius: 18px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    padding: 14px;
+    position: relative;
+    animation: qrGlow 3s ease-in-out infinite;
+  }
+
+  @keyframes qrGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,229,176,0.2); }
+    50% { box-shadow: 0 0 40px rgba(0,229,176,0.4); }
+  }
+
+  .qr-cell {
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.3;
+  }
+
+  .qr-cell.on { background: var(--text); opacity: 1; }
+  .qr-cell.corner { background: var(--accent); opacity: 1; border-radius: 3px; }
+
+  .qr-instruction {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .qr-instruction strong { color: var(--text); }
+
+  .platform-icons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .platform-icon-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .platform-icon-btn:hover {
+    border-color: rgba(0,229,176,0.4);
+    background: var(--surface);
+  }
+
+  /* ── SECURITY ── */
+  .security-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .sec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .sec-card:hover {
+    border-color: rgba(0,229,176,0.25);
+    transform: translateY(-4px);
+  }
+
+  .sec-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .sec-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .sec-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--bg2); }
+
+  .how-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .how-steps {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .how-steps::before {
+    content: '';
+    position: absolute;
+    left: 29px;
+    top: 40px; bottom: 40px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+
+  .how-step {
+    display: flex;
+    gap: 32px;
+    padding: 32px 0;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: var(--accent);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+
+  .how-step:hover .step-num {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    box-shadow: 0 0 30px rgba(0,229,176,0.3);
+  }
+
+  .step-content { padding-top: 12px; }
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .step-desc { font-size: 0.9rem; color: var(--muted); max-width: 500px; }
+
+  /* ── DOWNLOAD SECTION ── */
+  .download-section {
+    text-align: center;
+    padding: 120px 5%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .download-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,229,176,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .download-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .big-download-btns {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+
+  .big-store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 18px 32px;
+    border-radius: 18px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.3s;
+    min-width: 220px;
+  }
+
+  .big-store-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,229,176,0.15);
+  }
+
+  .big-store-btn svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .big-store-label { text-align: left; }
+  .big-store-sub { font-size: 0.72rem; color: var(--muted); display: block; }
+  .big-store-name { font-size: 1.1rem; font-weight: 700; display: block; font-family: var(--font-display); }
+
+  /* ── BLOG PREVIEW ── */
+  .blog-section { background: var(--bg2); }
+
+  .blog-grid {
+    max-width: 1200px;
+    margin: 60px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .blog-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blog-card:hover {
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .blog-thumb {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .blog-thumb-bg {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+
+  .blog-content { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+  .blog-tag {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .blog-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .blog-excerpt { font-size: 0.82rem; color: var(--muted); line-height: 1.6; flex: 1; }
+  .blog-date { font-size: 0.72rem; color: var(--muted); margin-top: 16px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 60px 5% 40px;
+  }
+
+  .footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .footer-brand .logo { font-size: 1.8rem; display: inline-block; margin-bottom: 14px; }
+  .footer-tagline { font-size: 0.88rem; color: var(--muted); line-height: 1.6; max-width: 260px; margin-bottom: 20px; }
+
+  .footer-socials {
+    display: flex;
+    gap: 10px;
+  }
+
+  .social-btn {
+    width: 36px; height: 36px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    text-decoration: none;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .social-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,176,0.08); }
+
+  .footer-col h4 {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul a:hover { color: var(--text); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-bottom a { color: var(--muted); text-decoration: none; }
+  .footer-bottom a:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── MOBILE NAV ── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8,12,20,0.97);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    backdrop-filter: blur(20px);
+  }
+
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+  .mobile-close {
+    position: absolute;
+    top: 24px; right: 5%;
+    font-size: 2rem;
+    color: var(--muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    nav ul { display: none; }
+    .hamburger { display: flex; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .feat-card.featured { grid-column: span 2; }
+    .privacy-section, .translation-inner, .web-section { grid-template-columns: 1fr; gap: 48px; }
+    .security-grid { grid-template-columns: repeat(2, 1fr); }
+    .blog-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .phone-showcase { gap: 12px; }
+    .phone-frame { width: 180px; height: 360px; }
+  }
+
+  @media (max-width: 640px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .feat-card.featured { grid-column: span 1; }
+    .security-grid { grid-template-columns: 1fr 1fr; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .phone-showcase { display: none; }
+    .stats-band { gap: 0; }
+    .stat-item::after { display: none; }
+    .hero-btns { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">Lingua<span>Link</span></a>
+  <ul>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#translation">Translation</a></li>
+    <li><a href="#web-version">Web App</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#download" class="nav-cta">Download</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#features" onclick="toggleMenu()">Features</a>
+  <a href="#privacy" onclick="toggleMenu()">Privacy</a>
+  <a href="#translation" onclick="toggleMenu()">Translation</a>
+  <a href="#web-version" onclick="toggleMenu()">Web App</a>
+  <a href="#blog" onclick="toggleMenu()">Blog</a>
+  <a href="#download" onclick="toggleMenu()">Download</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    Now Available Worldwide
+  </div>
+
+  <h1>
+    Message Anyone.<br>
+    In Any <span class="gradient-text">Language.</span><br>
+    With Total Privacy.
+  </h1>
+
+  <p class="hero-sub">
+    LinguaLink is the world's first messaging app combining real-time AI translation with advanced disappearing messages and end-to-end encryption — so you can talk to anyone, anywhere, safely.
+  </p>
+
+  <div class="hero-btns">
+    <a href="#download" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download Free
+    </a>
+    <a href="#features" class="btn-secondary">
+      Explore Features
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+  </div>
+
+  <!-- Phone Mockups -->
+  <div class="phone-showcase">
+    <!-- Phone 1 - Chat list -->
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 12px;">
+          <div style="font-family: var(--font-display); font-size: 0.85rem; font-weight: 800; margin-bottom: 10px;">Chats</div>
+          <div style="background: var(--surface2); border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 0.6rem; color: var(--muted);">🔍</span>
+            <span style="font-size: 0.6rem; color: var(--muted);">Search conversations...</span>
+          </div>
+        </div>
+        <!-- Chat items -->
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+            <div class="chat-avatar av1" style="width: 42px; height: 42px; font-size: 0.8rem; flex-shrink: 0;">AM</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                <span style="font-size: 0.72rem; font-weight: 600;">Amira 🇸🇦</span>
+                <span style="font-size: 0.55rem; color: var(--muted);">12:34</span>
+              </div>
+              <div style="font-size: 0.6rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">مرحبا! كيف حالك؟</div>
+              <div style="font-size: 0.55rem; color: var(--accent); margin-top: 1px; font-style: italic;">Hello! How are you?</div>
+            </div>
+            <div style="width: 18px; height: 18px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #000; font-weight: 700; flex-shrink: 0;">3</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+            <div class="chat-avatar av2" style="width: 42px; height: 42px; font-size: 0.8rem; flex-shrink: 0;">KL</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                <span style="font-size: 0.72rem; font-weight: 600;">Karl 🇩🇪</span>
+                <span style="font-size: 0.55rem; color: var(--muted);">11:20</span>
+              </div>
+              <div style="font-size: 0.6rem; color: var(--muted);">Guten Morgen!</div>
+              <div style="font-size: 0.55rem; color: var(--accent); margin-top: 1px; font-style: italic;">Good morning!</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+            <div class="chat-avatar av3" style="width: 42px; height: 42px; font-size: 0.8rem; flex-shrink: 0;">YK</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                <span style="font-size: 0.72rem; font-weight: 600;">Yuki 🇯🇵</span>
+                <span style="font-size: 0.55rem; color: var(--muted);">09:05</span>
+              </div>
+              <div style="font-size: 0.6rem; color: var(--muted); display: flex; align-items: center; gap: 4px;"><span style="color: #ff6b6b; font-size: 0.55rem;">⏱</span> Message vanished</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0;">
+            <div style="width: 42px; height: 42px; background: linear-gradient(135deg, #ff6b6b20, #ffa36620); border: 1px dashed rgba(255,107,107,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">👥</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 0.72rem; font-weight: 600; margin-bottom: 3px;">Global Team 🌍</div>
+              <div style="font-size: 0.6rem; color: var(--muted);">Sara: Bonjour à tous!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 2 - Active chat (center/elevated) -->
+    <div class="phone-frame" style="height: 470px; margin-top: -10px;">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" style="height: calc(100% - 35px);">
+        <div class="chat-header">
+          <div class="chat-avatar av1" style="width: 34px; height: 34px; font-size: 0.7rem;">AM</div>
+          <div>
+            <div class="chat-name">Amira 🇸🇦</div>
+            <div class="chat-status">● Online • Auto-translate ON</div>
+          </div>
+        </div>
+        <div class="disappear-badge">⏱ Timed: 5 min</div>
+        <div class="msg recv">
+          <div class="msg-bubble">مرحبا كيف حالك؟</div>
+          <div class="msg-translation">🌐 Hello, how are you?</div>
+          <div class="msg-time">10:22 ✓✓</div>
+        </div>
+        <div class="msg sent">
+          <div class="msg-bubble">I'm great! Thanks for asking.</div>
+          <div class="msg-translation">🌐 أنا بخير! شكراً</div>
+          <div class="msg-time">10:23 ✓✓</div>
+        </div>
+        <div class="msg recv">
+          <div class="msg-bubble">هذا رائع! نتحدث غداً</div>
+          <div class="msg-translation">🌐 That's great! Let's talk tomorrow</div>
+          <div class="msg-time">10:24 ✓✓</div>
+        </div>
+        <div class="msg sent" style="margin-bottom: 50px;">
+          <div class="msg-bubble">Perfect! 🎉</div>
+          <div class="msg-translation">🌐 رائع! 🎉</div>
+          <div class="msg-time">10:25 ✓✓</div>
+        </div>
+        <div class="chat-input-bar">
+          <div class="chat-input-text">Type a message...</div>
+          <span style="font-size: 0.75rem; cursor: pointer; color: var(--muted);">🎤</span>
+          <div class="send-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10" style="color: #000;"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 3 - Settings/privacy -->
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div style="padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;">
+          <div style="font-family: var(--font-display); font-size: 0.85rem; font-weight: 800;">Chat Privacy</div>
+          <div style="font-size: 0.6rem; color: var(--muted); margin-top: 2px;">Amira — Custom settings</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">Message Mode</div>
+          <div style="background: linear-gradient(135deg, rgba(0,229,176,0.15), rgba(0,229,176,0.05)); border: 1px solid rgba(0,229,176,0.3); border-radius: 10px; padding: 10px 12px;">
+            <div style="font-size: 0.7rem; font-weight: 600; color: var(--accent); margin-bottom: 2px;">⏱ Timed Messages</div>
+            <div style="font-size: 0.6rem; color: var(--muted);">Auto-delete after 5 min</div>
+          </div>
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; opacity: 0.6;">
+            <div style="font-size: 0.7rem; font-weight: 600; margin-bottom: 2px;">♾ Persistent</div>
+            <div style="font-size: 0.6rem; color: var(--muted);">Messages stay forever</div>
+          </div>
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; opacity: 0.6;">
+            <div style="font-size: 0.7rem; font-weight: 600; margin-bottom: 2px;">👁 View Once</div>
+            <div style="font-size: 0.6rem; color: var(--muted);">Delete after viewing</div>
+          </div>
+          <div style="margin-top: 8px;">
+            <div style="font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Timer Options</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+              <span style="background: rgba(0,229,176,0.2); color: var(--accent); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">10s</span>
+              <span style="background: rgba(0,229,176,0.2); color: var(--accent); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">30s</span>
+              <span style="background: rgba(0,229,176,0.15); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">1m</span>
+              <span style="background: rgba(0,229,176,0.3); border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem; font-weight: 700;">5m ✓</span>
+              <span style="background: rgba(0,229,176,0.15); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">1h</span>
+              <span style="background: rgba(0,229,176,0.15); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">24h</span>
+              <span style="background: rgba(0,229,176,0.15); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.6rem;">7d</span>
+            </div>
+          </div>
+          <div style="margin-top: 8px; background: var(--surface2); border-radius: 10px; padding: 10px 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-size: 0.7rem; font-weight: 600;">Screenshot Alert</span>
+              <div style="width: 30px; height: 16px; background: var(--accent); border-radius: 8px; position: relative;"><div style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; background: #000; border-radius: 50%;"></div></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.7rem; font-weight: 600;">E2E Encryption</span>
+              <div style="width: 30px; height: 16px; background: var(--accent); border-radius: 8px; position: relative;"><div style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; background: #000; border-radius: 50%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="store-badges">
+    <a href="#download" class="store-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div>
+        <span class="store-btn-label">Download on the</span>
+        <span class="store-btn-name">App Store</span>
+      </div>
+    </a>
+    <a href="#download" class="store-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M3.18 23.76c.3.16.65.19.98.08L13.93 12 4.14.16C3.81.04 3.45.07 3.16.24 2.59.56 2.25 1.2 2.25 2v19.98c0 .81.35 1.46.93 1.78zm14.6-8.35l-2.09-2.09-8.84 8.84 10.93-6.75zm2.36-7.1c.51.38.83.94.83 1.69s-.34 1.33-.85 1.69l-2.61 1.61-2.33-2.33 2.33-2.33 2.63 1.67zM6.25 3.85l8.84 8.84 2.09-2.09-10.93-6.75z"/></svg>
+      <div>
+        <span class="store-btn-label">Get it on</span>
+        <span class="store-btn-name">Google Play</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stat-item reveal">
+    <span class="stat-num" data-target="50">0</span>
+    <div class="stat-label">Languages Supported</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <span class="stat-num" data-target="256">0</span>
+    <div class="stat-label">Bit Encryption</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <span class="stat-num" data-target="99">0</span>
+    <div class="stat-label">% Uptime SLA</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <span class="stat-num" data-target="3">0</span>
+    <div class="stat-label">Platforms (iOS, Android, Web)</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-intro">
+    <div>
+      <span class="section-label reveal">Everything you need</span>
+      <h2 class="section-title reveal">Built for the<br>Modern World</h2>
+    </div>
+    <p class="section-sub reveal" style="padding-top: 56px; max-width: 400px;">Every feature is designed around one idea: you should be able to talk to anyone in the world, in your language, with complete privacy.</p>
+  </div>
+  <div class="features-grid max-width-1200" style="max-width: 1200px; margin: 0 auto;">
+    <div class="feat-card featured reveal" style="--card-accent: var(--accent);">
+      <div class="feat-icon" style="background: rgba(0,229,176,0.12); --c: var(--accent);">🌐</div>
+      <div class="feat-title">Real-Time AI Translation</div>
+      <p class="feat-desc">Messages are instantly translated into your recipient's language as you type. Supports text, voice messages, and live calls. No delay, no awkward pauses — just natural conversation across any language barrier.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+        <span class="timer-chip">Text Translation</span>
+        <span class="timer-chip">Voice Messages</span>
+        <span class="timer-chip">Live Call Translation</span>
+        <span class="timer-chip">Original + Translated</span>
+      </div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1" style="--card-accent: #ff6b6b;">
+      <div class="feat-icon" style="background: rgba(255,107,107,0.12);">⏱</div>
+      <div class="feat-title">Disappearing Messages</div>
+      <p class="feat-desc">Set messages to vanish after viewing, after a timer, or keep them forever. Each contact gets its own setting.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-2" style="--card-accent: var(--accent2);">
+      <div class="feat-icon" style="background: rgba(61,127,255,0.12);">🔒</div>
+      <div class="feat-title">End-to-End Encryption</div>
+      <p class="feat-desc">Every message, call, and file is encrypted. Not even LinguaLink can read your conversations.</p>
+    </div>
+    <div class="feat-card reveal" style="--card-accent: #a78bfa;">
+      <div class="feat-icon" style="background: rgba(167,139,250,0.12);">📞</div>
+      <div class="feat-title">Audio & Video Calls</div>
+      <p class="feat-desc">Crystal-clear calls with real-time voice translation. Talk to anyone, in any language, live.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-1" style="--card-accent: #fbbf24;">
+      <div class="feat-icon" style="background: rgba(251,191,36,0.12);">👥</div>
+      <div class="feat-title">Group Chats</div>
+      <p class="feat-desc">Create groups with auto-translation for every member. Everyone reads messages in their own language.</p>
+    </div>
+    <div class="feat-card reveal reveal-delay-2" style="--card-accent: var(--accent);">
+      <div class="feat-icon" style="background: rgba(0,229,176,0.12);">📱</div>
+      <div class="feat-title">Media Sharing</div>
+      <p class="feat-desc">Send photos, videos, voice messages, and files. All encrypted and delivered instantly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+  <div class="privacy-section">
+    <div>
+      <span class="section-label reveal">Your rules</span>
+      <h2 class="section-title reveal">Privacy That Works<br><em style="font-style: normal; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">For You</em></h2>
+      <p class="section-sub reveal" style="margin-bottom: 8px;">Every contact can have a completely different privacy mode. You decide exactly how long each message lives.</p>
+      <div class="privacy-modes">
+        <div class="privacy-mode reveal">
+          <div class="privacy-mode-icon" style="background: rgba(0,229,176,0.12);">♾</div>
+          <div>
+            <div class="privacy-mode-title">Persistent Messages</div>
+            <div class="privacy-mode-desc">Messages stay in the chat indefinitely. Perfect for important conversations.</div>
+          </div>
+        </div>
+        <div class="privacy-mode reveal reveal-delay-1">
+          <div class="privacy-mode-icon" style="background: rgba(255,107,107,0.12);">👁</div>
+          <div>
+            <div class="privacy-mode-title">View Once</div>
+            <div class="privacy-mode-desc">Messages vanish the moment your recipient reads them.</div>
+          </div>
+        </div>
+        <div class="privacy-mode reveal reveal-delay-2">
+          <div class="privacy-mode-icon" style="background: rgba(251,191,36,0.12);">⏱</div>
+          <div>
+            <div class="privacy-mode-title">Timed Messages</div>
+            <div class="privacy-mode-desc">Auto-delete after a chosen duration:</div>
+            <div class="timer-chips">
+              <span class="timer-chip">10s</span>
+              <span class="timer-chip">30s</span>
+              <span class="timer-chip">1m</span>
+              <span class="timer-chip">5m</span>
+              <span class="timer-chip">1h</span>
+              <span class="timer-chip">24h</span>
+              <span class="timer-chip">7d</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 36px; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,107,107,0.08), transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+        <div style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Additional Protections</div>
+        <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 24px;">Layered security that never compromises on experience.</div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="width: 32px; height: 32px; background: rgba(0,229,176,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">📸</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 3px;">Screenshot Detection</div>
+              <div style="font-size: 0.8rem; color: var(--muted);">Get notified when someone screenshots your messages. Optional per contact.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="width: 32px; height: 32px; background: rgba(61,127,255,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">🗑</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 3px;">Server + Device Deletion</div>
+              <div style="font-size: 0.8rem; color: var(--muted);">Expired messages are purged from both the server and all devices — permanently.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="width: 32px; height: 32px; background: rgba(167,139,250,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">🕶</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 3px;">Secret Mode</div>
+              <div style="font-size: 0.8rem; color: var(--muted);">Maximum privacy mode for your most sensitive conversations.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="width: 32px; height: 32px; background: rgba(0,229,176,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">⚙️</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 600; margin-bottom: 3px;">Per-Contact Settings</div>
+              <div style="font-size: 0.8rem; color: var(--muted);">Every contact has independent privacy settings. Change them anytime.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSLATION -->
+<section class="translation-section" id="translation">
+  <div class="translation-inner">
+    <div>
+      <span class="section-label reveal">Break the barrier</span>
+      <h2 class="section-title reveal">Talk to the World.<br>In <em style="font-style: normal; background: linear-gradient(135deg, var(--accent2), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Your Language.</em></h2>
+      <p class="section-sub reveal">Our AI translates every message in real time — including voice messages and live calls. Both the original and translation are shown so nothing is lost.</p>
+      <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 14px;">
+        <div class="reveal" style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+          <span style="color: var(--accent); font-size: 1.1rem;">✓</span>
+          <span><strong>Text messages</strong> — translated instantly as they arrive</span>
+        </div>
+        <div class="reveal reveal-delay-1" style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+          <span style="color: var(--accent); font-size: 1.1rem;">✓</span>
+          <span><strong>Voice messages</strong> — transcribed and translated in your language</span>
+        </div>
+        <div class="reveal reveal-delay-2" style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+          <span style="color: var(--accent); font-size: 1.1rem;">✓</span>
+          <span><strong>Live calls</strong> — real-time voice translation during audio calls</span>
+        </div>
+        <div class="reveal reveal-delay-3" style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+          <span style="color: var(--accent); font-size: 1.1rem;">✓</span>
+          <span><strong>Original + Translation</strong> — always shown side by side</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="lang-demo">
+        <div style="font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px;">Live Translation Demo</div>
+        <div class="lang-pair">
+          <div class="lang-box">
+            <span class="lang-flag">🇫🇷</span>
+            <span class="lang-name">French</span>
+            <div class="lang-text">Bonjour! Comment puis-je vous aider aujourd'hui?</div>
+          </div>
+          <div class="lang-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="lang-box">
+            <span class="lang-flag">🇬🇧</span>
+            <span class="lang-name">English</span>
+            <div class="lang-text" style="color: var(--accent);">Hello! How can I help you today?</div>
+          </div>
+        </div>
+        <div class="lang-pair">
+          <div class="lang-box">
+            <span class="lang-flag">🇸🇦</span>
+            <span class="lang-name">Arabic</span>
+            <div class="lang-text">مرحبا، أريد أن أتعلم المزيد</div>
+          </div>
+          <div class="lang-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="lang-box">
+            <span class="lang-flag">🇩🇪</span>
+            <span class="lang-name">German</span>
+            <div class="lang-text" style="color: var(--accent);">Hallo, ich möchte mehr lernen</div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; margin-top: 4px;">Also supports:</div>
+        <div class="lang-supported">
+          <span class="lang-tag">🇯🇵 Japanese</span>
+          <span class="lang-tag">🇨🇳 Chinese</span>
+          <span class="lang-tag">🇪🇸 Spanish</span>
+          <span class="lang-tag">🇵🇹 Portuguese</span>
+          <span class="lang-tag">🇮🇹 Italian</span>
+          <span class="lang-tag">🇷🇺 Russian</span>
+          <span class="lang-tag">🇹🇷 Turkish</span>
+          <span class="lang-tag">+43 more</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEB / PC VERSION -->
+<section id="web-version">
+  <div class="web-section">
+    <div class="reveal">
+      <div class="qr-mockup">
+        <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;">LinguaLink Web</div>
+        <!-- QR Code visual -->
+        <div class="qr-code-visual" id="qrcode">
+          <!-- Row 1 -->
+          <div class="qr-cell corner" style="grid-column: 1; grid-row: 1; width: 100%; height: 100%; min-height: 14px;"></div>
+          <div class="qr-cell corner" style="grid-column: 2; grid-row: 1;"></div>
+          <div class="qr-cell corner" style="grid-column: 3; grid-row: 1;"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <!-- Row 2 -->
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell corner"></div>
+          <!-- Row 3 -->
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <!-- Row 4 -->
+          <div class="qr-cell"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell"></div>
+          <!-- Rows 5-7 mirror top -->
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell on"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+          <div class="qr-cell corner"></div>
+        </div>
+        <div style="font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 12px;">Scan to use on PC</div>
+        <p class="qr-instruction">Open <strong>LinguaLink</strong> on your phone → tap <strong>⋮ Menu</strong> → <strong>Linked Devices</strong> → Scan this QR code to connect your PC browser instantly.</p>
+        <div class="platform-icons">
+          <a href="#" class="platform-icon-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+            Web Browser
+          </a>
+          <a href="#" class="platform-icon-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zm-14 0V6h12v12H6z"/></svg>
+            Desktop App
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <span class="section-label reveal">Web + Desktop</span>
+      <h2 class="section-title reveal">Your Conversations,<br>On Every <em style="font-style: normal; background: linear-gradient(135deg, #a78bfa, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Screen</em></h2>
+      <p class="section-sub reveal">Just like WhatsApp Web — link your phone to your browser or desktop app with a single QR code scan. All messages sync instantly.</p>
+      <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 18px;">
+        <div class="reveal" style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 44px; height: 44px; background: rgba(167,139,250,0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">1️⃣</div>
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Open on your phone</div>
+            <div style="font-size: 0.85rem; color: var(--muted);">Go to LinguaLink → Menu → Linked Devices</div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-1" style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 44px; height: 44px; background: rgba(61,127,255,0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">2️⃣</div>
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Scan the QR code</div>
+            <div style="font-size: 0.85rem; color: var(--muted);">Point your phone camera at the QR code shown on web.lingualink.app</div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2" style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 44px; height: 44px; background: rgba(0,229,176,0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">3️⃣</div>
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">You're connected</div>
+            <div style="font-size: 0.85rem; color: var(--muted);">All your chats appear instantly. Use LinguaLink from your PC browser.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 28px;">
+        <a href="#" class="btn-primary" style="font-size: 0.9rem; padding: 12px 24px;">
+          Open Web App
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section style="background: var(--bg2);" id="security">
+  <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+    <span class="section-label reveal">Your protection</span>
+    <h2 class="section-title reveal" style="margin: 0 auto 12px;">Security Without Compromise</h2>
+    <p class="section-sub reveal" style="margin: 0 auto; text-align: center;">Every layer of LinguaLink is built with your security in mind.</p>
+    <div class="security-grid">
+      <div class="sec-card reveal">
+        <span class="sec-icon">🔐</span>
+        <div class="sec-title">End-to-End Encryption</div>
+        <p class="sec-desc">All messages and calls encrypted using industry-leading protocols. No one can intercept your conversations.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-1">
+        <span class="sec-icon">🗑</span>
+        <div class="sec-title">Auto-Delete from Servers</div>
+        <p class="sec-desc">Expired messages are permanently deleted from our servers and all linked devices. Zero traces left.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-2">
+        <span class="sec-icon">📵</span>
+        <div class="sec-title">Screenshot Alerts</div>
+        <p class="sec-desc">Know instantly if someone screenshots your private messages or media. Optional per conversation.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-3">
+        <span class="sec-icon">🕶</span>
+        <div class="sec-title">Secret Mode</div>
+        <p class="sec-desc">Activate secret mode for maximum privacy. Hides chats behind an additional PIN lock.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how-it-works">
+  <div class="how-inner" style="text-align: center;">
+    <span class="section-label reveal">Simple setup</span>
+    <h2 class="section-title reveal">Get Started in Minutes</h2>
+    <p class="section-sub reveal" style="margin: 0 auto;">No email, no passwords. Just your phone number.</p>
+  </div>
+  <div class="how-inner">
+    <div class="how-steps">
+      <div class="how-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Download & Register</div>
+          <p class="step-desc">Download LinguaLink from the App Store or Google Play. Enter your phone number and verify with a one-time SMS code.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-delay-1">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Create Your Profile</div>
+          <p class="step-desc">Set your name, photo, and status. Choose your preferred language — LinguaLink will translate everything into it automatically.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-delay-2">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Sync Your Contacts</div>
+          <p class="step-desc">LinguaLink automatically finds which of your contacts already use the app. Add new ones by searching their number.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-delay-3">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Start Chatting — In Any Language</div>
+          <p class="step-desc">Send a message to anyone. LinguaLink translates it in real time. Set privacy modes, start calls, or link your PC — it's all ready.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="download-section" id="download">
+  <div class="download-inner">
+    <span class="section-label reveal">Free download</span>
+    <h2 class="section-title reveal" style="font-size: clamp(2.5rem, 5vw, 4rem); max-width: 700px; margin: 0 auto 16px;">
+      Start Messaging Without<br>
+      <span style="background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Borders Today</span>
+    </h2>
+    <p class="section-sub reveal" style="margin: 0 auto 0; text-align: center; max-width: 460px;">Free to download. Available on iOS and Android. No subscription required to get started.</p>
+    <div class="big-download-btns reveal">
+      <a href="#" class="big-store-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <div class="big-store-label">
+          <span class="big-store-sub">Download on the</span>
+          <span class="big-store-name">App Store</span>
+        </div>
+      </a>
+      <a href="#" class="big-store-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32"><path d="M3.18 23.76c.3.16.65.19.98.08L13.93 12 4.14.16C3.81.04 3.45.07 3.16.24 2.59.56 2.25 1.2 2.25 2v19.98c0 .81.35 1.46.93 1.78zm14.6-8.35l-2.09-2.09-8.84 8.84 10.93-6.75zm2.36-7.1c.51.38.83.94.83 1.69s-.34 1.33-.85 1.69l-2.61 1.61-2.33-2.33 2.33-2.33 2.63 1.67zM6.25 3.85l8.84 8.84 2.09-2.09-10.93-6.75z"/></svg>
+        <div class="big-store-label">
+          <span class="big-store-sub">Get it on</span>
+          <span class="big-store-name">Google Play</span>
+        </div>
+      </a>
+      <a href="#web-version" class="big-store-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <div class="big-store-label">
+          <span class="big-store-sub">Open in your</span>
+          <span class="big-store-name">Web Browser</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="blog-section" id="blog">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 0;">
+      <div>
+        <span class="section-label reveal">Latest updates</span>
+        <h2 class="section-title reveal">From the Blog</h2>
+      </div>
+      <a href="#" class="btn-secondary reveal" style="font-size: 0.85rem; padding: 10px 20px;">View all posts →</a>
+    </div>
+    <div class="blog-grid">
+      <a href="#" class="blog-card reveal">
+        <div class="blog-thumb" style="background: linear-gradient(135deg, rgba(0,229,176,0.15), rgba(61,127,255,0.1));">
+          <div class="blog-thumb-bg">🌐</div>
+        </div>
+        <div class="blog-content">
+          <div class="blog-tag">Translation</div>
+          <div class="blog-title">How Real-Time AI Translation is Changing Global Communication</div>
+          <div class="blog-excerpt">We break down the technology behind LinguaLink's instant translation and why it's different from every other solution on the market.</div>
+          <div class="blog-date">March 8, 2026</div>
+        </div>
+      </a>
+      <a href="#" class="blog-card reveal reveal-delay-1">
+        <div class="blog-thumb" style="background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(251,191,36,0.1));">
+          <div class="blog-thumb-bg">🔐</div>
+        </div>
+        <div class="blog-content">
+          <div class="blog-tag">Privacy</div>
+          <div class="blog-title">Why Disappearing Messages Are the Future of Private Communication</div>
+          <div class="blog-excerpt">A deep dive into ephemeral messaging — why it matters, how our timed message system works, and the technology keeping you safe.</div>
+          <div class="blog-date">March 1, 2026</div>
+        </div>
+      </a>
+      <a href="#" class="blog-card reveal reveal-delay-2">
+        <div class="blog-thumb" style="background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(61,127,255,0.1));">
+          <div class="blog-thumb-bg">📱</div>
+        </div>
+        <div class="blog-content">
+          <div class="blog-tag">Product</div>
+          <div class="blog-title">LinguaLink is Now Available on Web — Use It from Any PC</div>
+          <div class="blog-excerpt">Introducing LinguaLink Web — scan a QR code from your phone and access all your chats instantly from any browser, just like WhatsApp Web.</div>
+          <div class="blog-date">February 22, 2026</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; display: inline-block; margin-bottom: 14px;">LinguaLink</a>
+      <p class="footer-tagline">Message anyone, in any language, with complete privacy. Available on iOS, Android, and Web.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">f</a>
+        <a href="#" class="social-btn">ig</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#translation">Translation</a></li>
+        <li><a href="#web-version">Web App</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">GDPR</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 LinguaLink. All rights reserved.</span>
+    <div style="display: flex; gap: 20px;">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── SCROLL REVEAL ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── NAV SCROLL EFFECT ──
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 50) {
+      nav.style.padding = '14px 5%';
+    } else {
+      nav.style.padding = '20px 5%';
+    }
+  });
+
+  // ── HAMBURGER ──
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ── COUNT UP ANIMATION ──
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        let current = 0;
+        const duration = 1500;
+        const step = target / (duration / 16);
+        const counter = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = Math.floor(current) + suffix;
+          if (current >= target) {
+            clearInterval(counter);
+            el.textContent = target + suffix;
+          }
+        }, 16);
+        countObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => countObserver.observe(el));
+
+  // ── SMOOTH SCROLL FOR ANCHOR LINKS ──
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#') return;
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ── ANIMATED TYPING EFFECT ON HERO ──
+  const phrases = [
+    'In Any Language.',
+    'With Total Privacy.',
+    'Across Every Border.',
+    'Without Limits.'
+  ];
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+  const typingEl = document.querySelector('.gradient-text');
+  
+  if (typingEl) {
+    function typeEffect() {
+      const current = phrases[phraseIndex];
+      if (isDeleting) {
+        typingEl.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typingEl.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+      }
+      if (!isDeleting && charIndex === current.length) {
+        setTimeout(() => isDeleting = true, 2200);
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+      }
+      const speed = isDeleting ? 60 : 80;
+      setTimeout(typeEffect, speed);
+    }
+    setTimeout(typeEffect, 1500);
+  }
+</script>
+
+</body>
+</html>
